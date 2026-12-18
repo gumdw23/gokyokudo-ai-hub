@@ -72,7 +72,7 @@
         // Inline code
         html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
         // Bold with semantic academic emphasis (blue or red text only, else neutral strong)
-        html = html.replace(/\*\*([^*]+)\*\*/g, (_, inner) => {
+        html = html.replace(/\*\*(.+?)\*\*/g, (_, inner) => {
           const cls = classifyEmphasis(inner);
           if (cls) {
             return `<strong class="${cls}">${inner}</strong>`;
