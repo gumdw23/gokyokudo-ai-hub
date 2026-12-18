@@ -294,6 +294,27 @@ def write_outputs(payload: dict[str, Any]) -> None:
         f"window.GOKYOKUDO_DASHBOARD_DATA = {js_json};\n", encoding="utf-8"
     )
 
+    index_path = REPO_ROOT / "index.html"
+    if index_path.is_file():
+        ver = datetime.datetime.now(KST).strftime("%Y%m%d%H%M%S")
+        html_text = index_path.read_text(encoding="utf-8")
+        html_text = re.sub(
+            r'(\./assets/styles\.css)(?:\?v=[^"\']*)?',
+            rf"\1?v={ver}",
+            html_text,
+        )
+        html_text = re.sub(
+            r'(\./data/dashboard_data\.js)(?:\?v=[^"\']*)?',
+            rf"\1?v={ver}",
+            html_text,
+        )
+        html_text = re.sub(
+            r'(\./assets/app\.js)(?:\?v=[^"\']*)?',
+            rf"\1?v={ver}",
+            html_text,
+        )
+        index_path.write_text(html_text, encoding="utf-8")
+
 
 def run_git(args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
