@@ -8,16 +8,22 @@
     "금지",
     "미열람",
     "열람 금지",
+    "안 봤음",
+    "0회 조회",
+    "돌리지 말 것",
     "대기",
     "실패",
     "반쯤 풀림",
+    "반쯤 풀린다",
     "직접 수행",
     "직접 승인",
+    "사람이 직접 확인",
     "불일치",
     "0/1,978",
-    "0회 조회",
-    "무단 수정",
-    "변형 금지",
+    "건드리지 않는다",
+    "두지 않는다",
+    "고치거나 옮기지 않는다",
+    "암산 금지",
   ];
 
   const BLUE_KEYWORDS = [
@@ -31,7 +37,9 @@
     "3/3 유지",
     "진행 중",
     "수소결합 받개",
-    "분모 병기 필수",
+    "분모를 같이 적는다",
+    "분모 병기",
+    "실제 실험 날짜",
     "실제 실험일자",
   ];
 
@@ -199,16 +207,16 @@
 
     const handoffsHtml = substantiveHandoffs.length
       ? `
-        <h3>2.4 신규 연구 인계 기록 (Substantive Handoffs)</h3>
-        <div class="table-caption"><strong>Table 6.</strong> 최근 등록된 실질 연구 인계 내역 (${substantiveHandoffs.length}건)</div>
+        <h3>2.4 새로 넘어온 연구 인계</h3>
+        <div class="table-caption"><strong>표 6.</strong> 새로 등록된 연구 인계 (${substantiveHandoffs.length}건)</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th style="width:12%;">작성 AI</th>
-                <th style="width:20%;">대상 프로젝트</th>
-                <th style="width:38%;">요약 및 근거</th>
-                <th style="width:30%;">다음 조치 및 한계</th>
+                <th style="width:20%;">대상 과제</th>
+                <th style="width:38%;">내용과 근거</th>
+                <th style="width:30%;">다음 할 일 / 한계</th>
               </tr>
             </thead>
             <tbody>
@@ -230,50 +238,50 @@
           </table>
         </div>`
       : `
-        <h3>2.4 신규 연구 인계 기록</h3>
-        <p class="muted-note">현재 공유 인계 대기열에 미반영 신규 연구 인계가 없습니다 (상단 Table 3–5가 최신 합의 사실임).</p>`;
+        <h3>2.4 새로 넘어온 연구 인계</h3>
+        <p class="muted-note">아직 본문에 합치지 않은 새 연구 인계는 없다.</p>`;
 
     container.innerHTML = `
       <section id="sec-roles" class="doc-section">
-        <h2>1. AI 역할 및 유동적 업무 분담</h2>
+        <h2>1. AI 역할 분담</h2>
 
-        <h3>1.1 플랫폼별 기준 모델 및 핵심 역량</h3>
-        <div class="table-caption"><strong>Table 1.</strong> 3대 AI 플랫폼 기준 모델 라인업 및 역할 특성 (${escapeHtml(d.agent_roles?.baseline_date || "-")} 기준)</div>
+        <h3>1.1 세 AI의 특징과 쓰는 모델</h3>
+        <div class="table-caption"><strong>표 1.</strong> 현재 쓰는 모델과 잘하는 일 (${escapeHtml(d.agent_roles?.baseline_date || "-")} 기준)</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width:21%;">플랫폼</th>
-                <th style="width:20%;">기준 모델</th>
-                <th style="width:59%;">핵심 역량 및 실행 기반</th>
+                <th style="width:21%;">도구</th>
+                <th style="width:20%;">현재 모델</th>
+                <th style="width:59%;">잘하는 일과 연결된 환경</th>
               </tr>
             </thead>
             <tbody>${table1Rows}</tbody>
           </table>
         </div>
 
-        <h3>1.2 대학원 9대 연구·개발 업무별 역할 배정</h3>
-        <div class="table-caption"><strong>Table 2.</strong> 업무별 주담당(1순위)·보조담당(2순위) 및 정본 보관 연계 기준</div>
+        <h3>1.2 연구실 업무별 담당</h3>
+        <div class="table-caption"><strong>표 2.</strong> 아홉 가지 업무별 주담당·보조와 파일 두는 곳</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width:17%;">업무 영역</th>
-                <th style="width:35%;">주담당 (1순위)</th>
-                <th style="width:22%;">보조·협업 (2순위)</th>
-                <th style="width:26%;">정본·보관 기준</th>
+                <th style="width:17%;">업무</th>
+                <th style="width:35%;">주로 맡길 곳</th>
+                <th style="width:22%;">보조</th>
+                <th style="width:26%;">파일 두는 곳 / 주의할 점</th>
               </tr>
             </thead>
             <tbody>${table2Rows}</tbody>
           </table>
         </div>
 
-        <h3>1.3 유동적 재조정 원칙 및 변경 이력</h3>
+        <h3>1.3 역할 조정 원칙과 기록</h3>
         <div class="note-block">
           <ul class="note-list">
             ${fluidRules.map((r) => `<li>${formatAcademicText(r)}</li>`).join("")}
           </ul>
-          <p><strong>변경 이력:</strong></p>
+          <p><strong>변경 기록:</strong></p>
           <ul class="note-list">
             ${revisionLog.map((r) => `<li>${formatAcademicText(r)}</li>`).join("")}
           </ul>
@@ -281,33 +289,33 @@
       </section>
 
       <section id="sec-facts" class="doc-section">
-        <h2>2. 3대 AI 공유 사실 기록부</h2>
+        <h2>2. 공유 사실</h2>
 
-        <h3>2.1 연구·계산 확정 사실 및 봉인 현황</h3>
-        <div class="table-caption"><strong>Table 3.</strong> 프로젝트별 검증된 정량 결과, 봉인 상태 및 금지 사항</div>
+        <h3>2.1 끝난 계산과 봉인 상태</h3>
+        <div class="table-caption"><strong>표 3.</strong> 과제별 현재 상태, 확인된 사실, 주의할 점</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width:20%;">과제 / 항목</th>
+                <th style="width:20%;">과제</th>
                 <th style="width:13%;">상태</th>
-                <th style="width:33%;">확정 사실 및 정량 근거</th>
-                <th style="width:34%;">주의 및 금지 사항</th>
+                <th style="width:33%;">확인된 사실</th>
+                <th style="width:34%;">하지 말 것 / 주의</th>
               </tr>
             </thead>
             <tbody>${table3Rows}</tbody>
           </table>
         </div>
 
-        <h3>2.2 실험실 실측·합성 대기 항목</h3>
-        <div class="table-caption"><strong>Table 4.</strong> 계산으로 대체할 수 없는 실험실 실측 및 문헌 확보 대기 목록</div>
+        <h3>2.2 직접 실험·확인해야 하는 일</h3>
+        <div class="table-caption"><strong>표 4.</strong> 계산이 아니라 실험실에서 직접 재거나 구해야 하는 항목</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width:14%;">구분</th>
-                <th style="width:22%;">대상 항목</th>
-                <th style="width:48%;">세부 조건 및 확인 내용</th>
+                <th style="width:14%;">종류</th>
+                <th style="width:22%;">항목</th>
+                <th style="width:48%;">조건 / 내용</th>
                 <th style="width:16%;">상태</th>
               </tr>
             </thead>
@@ -315,14 +323,14 @@
           </table>
         </div>
 
-        <h3>2.3 데이터·코드·수치 기록 공통 원칙</h3>
-        <div class="table-caption"><strong>Table 5.</strong> 3대 AI 간 공유되는 저장소·무결성 불변 규칙</div>
+        <h3>2.3 파일·코드·숫자 적는 규칙</h3>
+        <div class="table-caption"><strong>표 5.</strong> 세 AI가 공통으로 지키는 보관·기록 규칙</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width:22%;">구분</th>
-                <th style="width:78%;">공유 원칙</th>
+                <th style="width:22%;">항목</th>
+                <th style="width:78%;">지켜야 할 내용</th>
               </tr>
             </thead>
             <tbody>${table5Rows}</tbody>
@@ -336,18 +344,18 @@
 
   async function refreshLive() {
     if (window.location.protocol === "file:") {
-      showStatus("로컬 file:// 환경에서는 내장 데이터 번들을 표시합니다. 최신화 후 페이지를 새로고침하십시오.");
+      showStatus("로컬 파일(file://)로 열려 있어 저장된 데이터를 보여주고 있습니다. 반영 후 새로고침하세요.");
       return;
     }
     try {
-      showStatus("최신 JSON 데이터를 불러오는 중...");
+      showStatus("새 데이터를 불러오는 중...");
       const resp = await fetch(`./data/dashboard_data.json?t=${Date.now()}`, { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       dashboardData = await resp.json();
       renderDocument();
-      showStatus(`갱신 완료 (${formatKstDateTime(dashboardData.synced_at)})`);
+      showStatus(`불러옴 (${formatKstDateTime(dashboardData.synced_at)})`);
     } catch (err) {
-      showStatus(`갱신 실패: ${err.message}`);
+      showStatus(`불러오기 실패: ${err.message}`);
     }
   }
 
