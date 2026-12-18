@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import hashlib
 import json
 import re
 import subprocess
@@ -12,7 +11,6 @@ from typing import Any
 
 VAULT_ROOT = Path(r"G:\내 드라이브\GOKYOKUDO_PROJECT_VAULT")
 SHARED_CONTEXT_ROOT = VAULT_ROOT / "00_SYSTEM" / "SHARED_CONTEXT_CANDIDATE_20261130"
-ART_ROOT = Path(r"G:\내 드라이브\ART")
 REPO_ROOT = Path(__file__).resolve().parent
 DATA_DIR = REPO_ROOT / "data"
 
@@ -26,6 +24,14 @@ GDRIVE_RE = re.compile(r"[Gg]:(?:\\\\|\\|/)+내 드라이브")
 EMAIL_RE = re.compile(r"rkddnals23@gmail\.com", re.IGNORECASE)
 USER_RE = re.compile(r"rkddn", re.IGNORECASE)
 BACKSLASH_AFTER_TOKEN_RE = re.compile(r"(<(?:LOCAL_PC|GDRIVE)>[^\s\"'`<>|]*)")
+
+SYNTHETIC_SUMMARY_PREFIXES = (
+    "[SYNTHETIC_",
+    "CONNECTION TEST",
+    "[ROLE_ROUTING_UPDATE]",
+    "[DASHBOARD_SYNC_INIT]",
+    "[DASHBOARD_",
+)
 
 
 def sanitize_str(text: str) -> str:
@@ -111,11 +117,9 @@ def parse_agent_roles(md_text: str) -> dict[str, Any]:
     m_date = re.search(r"기준일\s*\(Baseline Date\)\*\*:\s*`([^`]+)`", md_text)
     baseline_date = m_date.group(1).strip() if m_date else "unknown"
 
-    # Section 1: Rebalancing policy & checklist
     sec1 = extract_section(md_text, "## 1.")
     sub_a = extract_subsection(sec1, "### A.")
     sub_b = extract_subsection(sec1, "### B.")
-    sub_c = extract_subsection(sec1, "### C.")
 
     invariant_rules = [
         re.sub(r"^\d+\.\s*", "", ln.strip())
@@ -127,13 +131,7 @@ def parse_agent_roles(md_text: str) -> dict[str, Any]:
         for ln in sub_b
         if ln.strip().startswith("- ")
     ]
-    checklist = [
-        re.sub(r"^\d+\.\s*", "", ln.strip())
-        for ln in sub_c
-        if re.match(r"^\d+\.\s+", ln.strip())
-    ]
 
-    # Section 2: Platforms
     sec2 = extract_section(md_text, "## 2.")
     platforms = []
     for row in parse_markdown_table(sec2):
@@ -146,7 +144,6 @@ def parse_agent_roles(md_text: str) -> dict[str, Any]:
                 }
             )
 
-    # Section 3: 9 Workflows
     sec3 = extract_section(md_text, "## 3.")
     workflows = []
     for row in parse_markdown_table(sec3):
@@ -160,15 +157,6 @@ def parse_agent_roles(md_text: str) -> dict[str, Any]:
                 }
             )
 
-    # Section 4: Cross-AI pipeline
-    sec4 = extract_section(md_text, "## 4.")
-    handoff_pipeline = [
-        re.sub(r"^\d+\.\s*", "", ln.strip())
-        for ln in sec4
-        if re.match(r"^\d+\.\s+", ln.strip())
-    ]
-
-    # Section 5: Revision Log
     sec5 = extract_section(md_text, "## 5.")
     revision_log = [
         re.sub(r"^-\s*", "", ln.strip())
@@ -178,42 +166,74 @@ def parse_agent_roles(md_text: str) -> dict[str, Any]:
 
     return {
         "baseline_date": baseline_date,
-        "rebalancing_policy": {
-            "invariant_rules": invariant_rules,
-            "fluid_rules": fluid_rules,
-            "checklist": checklist,
-        },
         "platforms": platforms,
         "workflows": workflows,
-        "handoff_pipeline": handoff_pipeline,
+        "invariant_rules": invariant_rules,
+        "fluid_rules": fluid_rules,
         "revision_log": revision_log,
     }
 
 
-def parse_home_table(home_path: Path) -> dict[str, dict[str, str]]:
-    """Parse 00_HOME.md table for vault project titles, types, statuses, updated dates."""
-    if not home_path.is_file():
-        return {}
-    text = home_path.read_text(encoding="utf-8-sig")
-    out: dict[str, dict[str, str]] = {}
-    for row in parse_markdown_table(text.splitlines()):
-        if len(row) < 4:
-            continue
-        col0, kind, status, updated = row[0], row[1], row[2], row[3]
-        m = re.search(r"\[\[01_PROJECTS/([^/|\]]+)/PROJECT\\?\|([^\]]+)\]\]", col0)
-        if m:
-            proj_id = m.group(1).strip()
-            title = m.group(2).strip()
-            out[f"vault:{proj_id}"] = {
-                "title": title,
-                "type": kind,
-                "status": status,
-                "updated": updated,
-            }
-    return out
+def parse_shared_facts(md_text: str) -> dict[str, Any]:
+    """Dynamically parse SHARED_FACTS.md into structured fact tables."""
+    m_date = re.search(r"기준일\s*\(Baseline Date\)\*\*:\s*`([^`]+)`", md_text)
+    facts_baseline_date = m_date.group(1).strip() if m_date else "unknown"
+
+    sec1 = extract_section(md_text, "## 1.")
+    research_facts = []
+    for row in parse_markdown_table(sec1):
+        if len(row) >= 4:
+            research_facts.append(
+                {
+                    "topic": row[0],
+                    "status": row[1],
+                    "evidence": row[2],
+                    "caution": row[3],
+                }
+            )
+
+    sec2 = extract_section(md_text, "## 2.")
+    pending_wetlab = []
+    for row in parse_markdown_table(sec2):
+        if len(row) >= 4:
+            pending_wetlab.append(
+                {
+                    "category": row[0],
+                    "item": row[1],
+                    "details": row[2],
+                    "status": row[3],
+                }
+            )
+
+    sec3 = extract_section(md_text, "## 3.")
+    shared_invariants = []
+    for row in parse_markdown_table(sec3):
+        if len(row) >= 2:
+            shared_invariants.append(
+                {
+                    "category": row[0],
+                    "rule": row[1],
+                }
+            )
+
+    return {
+        "facts_baseline_date": facts_baseline_date,
+        "research_facts": research_facts,
+        "pending_wetlab": pending_wetlab,
+        "shared_invariants": shared_invariants,
+    }
 
 
-def load_handoffs() -> list[dict[str, Any]]:
+def is_substantive_handoff(item: dict[str, Any]) -> bool:
+    """Filter out synthetic connection tests and plumbing/sync test receipts."""
+    summary = str(item.get("payload", {}).get("summary", "")).strip()
+    if not summary or summary == "TEST ONLY":
+        return False
+    upper = summary.upper()
+    return not any(upper.startswith(prefix) for prefix in SYNTHETIC_SUMMARY_PREFIXES)
+
+
+def load_substantive_handoffs() -> list[dict[str, Any]]:
     inbox = SHARED_CONTEXT_ROOT / "HANDOFF_INBOX"
     items: list[dict[str, Any]] = []
     if not inbox.is_dir():
@@ -221,114 +241,12 @@ def load_handoffs() -> list[dict[str, Any]]:
     for fp in sorted(inbox.glob("*.json")):
         try:
             data = json.loads(fp.read_text(encoding="utf-8-sig"))
-            items.append(data)
+            if is_substantive_handoff(data):
+                items.append(data)
         except (OSError, ValueError):
             continue
     items.sort(key=lambda x: str(x.get("received_at", "")), reverse=True)
     return items
-
-
-def load_delegation_receipts() -> list[dict[str, Any]]:
-    dr_dir = SHARED_CONTEXT_ROOT / "DELEGATION_RECEIPTS"
-    items: list[dict[str, Any]] = []
-    if not dr_dir.is_dir():
-        return items
-    for fp in sorted(dr_dir.glob("*.json")):
-        try:
-            raw = json.loads(fp.read_text(encoding="utf-8-sig"))
-            items.append(
-                {
-                    "schema": raw.get("schema"),
-                    "id": raw.get("id"),
-                    "project_id": raw.get("project_id"),
-                    "provider": raw.get("provider"),
-                    "state": raw.get("state"),
-                    "model_status": raw.get("model_status"),
-                    "exit_code": raw.get("exit_code"),
-                    "duration_seconds": raw.get("duration_seconds"),
-                    "started_at": raw.get("started_at"),
-                    "finished_at": raw.get("finished_at"),
-                    "usage": raw.get("usage"),
-                }
-            )
-        except (OSError, ValueError):
-            continue
-    items.sort(key=lambda x: str(x.get("started_at", "")), reverse=True)
-    return items
-
-
-def load_project_index() -> dict[str, Any]:
-    idx_path = SHARED_CONTEXT_ROOT / "PROJECT_INDEX.json"
-    if not idx_path.is_file():
-        return {"generated_at": None, "connector_snapshot_at": None, "records": [], "kind_counts": {}}
-    idx = json.loads(idx_path.read_text(encoding="utf-8-sig"))
-    home_map = parse_home_table(VAULT_ROOT / "00_HOME.md")
-
-    records = idx.get("records", [])
-    kind_counts: dict[str, int] = {}
-    for rec in records:
-        k = str(rec.get("kind", "unknown"))
-        kind_counts[k] = kind_counts.get(k, 0) + 1
-        rid = rec.get("id")
-        if rid in home_map:
-            rec["home_meta"] = home_map[rid]
-
-    return {
-        "schema": idx.get("schema"),
-        "generated_at": idx.get("generated_at"),
-        "connector_snapshot_at": idx.get("connector_snapshot_at"),
-        "warning": idx.get("warning"),
-        "total_count": len(records),
-        "kind_counts": dict(sorted(kind_counts.items())),
-        "records": records,
-    }
-
-
-def count_art_folders() -> dict[str, Any]:
-    targets = {
-        "research_projects": ART_ROOT / "01. Research Projects",
-        "papers": ART_ROOT / "02. Papers",
-        "protocols": ART_ROOT / "03. Protocols",
-        "research_ideas": ART_ROOT / "04. Research Ideas",
-    }
-    if not ART_ROOT.is_dir():
-        return {"available": False, "counts": {k: 0 for k in targets}}
-    counts: dict[str, int] = {}
-    for k, p in targets.items():
-        if p.is_dir():
-            counts[k] = sum(1 for item in p.iterdir() if item.is_dir() and not item.name.startswith("."))
-        else:
-            counts[k] = 0
-    return {"available": True, "counts": counts}
-
-
-def load_protocol_docs() -> list[dict[str, Any]]:
-    doc_names = [
-        "AGENT_ROLES.md",
-        "CORE_PROTOCOL.md",
-        "GEMINI_HANDOFF.md",
-        "CLAUDE_HANDOFF.md",
-        "CHATGPT_HANDOFF.md",
-        "SETUP_AND_STATUS.md",
-    ]
-    docs: list[dict[str, Any]] = []
-    for name in doc_names:
-        fp = SHARED_CONTEXT_ROOT / name
-        if not fp.is_file():
-            continue
-        raw_bytes = fp.read_bytes()
-        sha = hashlib.sha256(raw_bytes).hexdigest()
-        text = raw_bytes.decode("utf-8-sig", errors="replace")
-        docs.append(
-            {
-                "name": name,
-                "path": f"<GDRIVE>/GOKYOKUDO_PROJECT_VAULT/00_SYSTEM/SHARED_CONTEXT_CANDIDATE_20261130/{name}",
-                "sha256": sha,
-                "bytes": len(raw_bytes),
-                "content": text,
-            }
-        )
-    return docs
 
 
 def build_payload() -> dict[str, Any]:
@@ -340,38 +258,25 @@ def build_payload() -> dict[str, Any]:
         raise RuntimeError(f"AGENT_ROLES.md missing: {roles_path}")
     roles_md = roles_path.read_text(encoding="utf-8-sig")
 
-    agent_roles = parse_agent_roles(roles_md)
-    handoffs = load_handoffs()
-    delegation_receipts = load_delegation_receipts()
-    project_index = load_project_index()
-    art_archive = count_art_folders()
-    protocol_docs = load_protocol_docs()
+    facts_path = SHARED_CONTEXT_ROOT / "SHARED_FACTS.md"
+    if not facts_path.is_file():
+        raise RuntimeError(f"SHARED_FACTS.md missing: {facts_path}")
+    facts_md = facts_path.read_text(encoding="utf-8-sig")
 
-    author_counts: dict[str, int] = {}
-    for h in handoffs:
-        author = str(h.get("payload", {}).get("author", "Unknown"))
-        author_counts[author] = author_counts.get(author, 0) + 1
+    agent_roles = parse_agent_roles(roles_md)
+    shared_facts = parse_shared_facts(facts_md)
+    substantive_handoffs = load_substantive_handoffs()
 
     now_kst = datetime.datetime.now(KST).isoformat(timespec="seconds")
 
     payload: dict[str, Any] = {
-        "schema": "gokyokudo.ai_hub.dashboard.v1",
+        "schema": "gokyokudo.ai_hub.academic_spec.v2",
         "synced_at": now_kst,
         "repo_url": REPO_URL,
         "pages_url": PAGES_URL,
         "agent_roles": agent_roles,
-        "handoffs": {
-            "total_count": len(handoffs),
-            "author_counts": dict(sorted(author_counts.items())),
-            "items": handoffs,
-        },
-        "delegation_receipts": {
-            "total_count": len(delegation_receipts),
-            "items": delegation_receipts,
-        },
-        "project_index": project_index,
-        "art_archive": art_archive,
-        "protocol_docs": protocol_docs,
+        "shared_facts": shared_facts,
+        "substantive_handoffs": substantive_handoffs,
     }
     return sanitize_value(payload)
 
@@ -410,7 +315,7 @@ def git_commit_and_push(message: str | None) -> None:
         raise RuntimeError("Git remote 'origin' is not configured yet.")
     now_label = datetime.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     commit_msg = message.strip() if message and message.strip() else (
-        f"chore(sync): update shared context dashboard ({now_label})"
+        f"chore(sync): update academic roles & shared facts ({now_label})"
     )
     run_git(["add", "-A"])
     commit_res = run_git(["commit", "-m", commit_msg])
@@ -424,7 +329,7 @@ def git_commit_and_push(message: str | None) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sync Google Drive Shared Context to GitHub Pages dashboard.")
+    parser = argparse.ArgumentParser(description="Sync Google Drive AI Roles & Shared Facts to GitHub Pages.")
     parser.add_argument("--push", action="store_true", help="Commit and push changes to origin/main if modified.")
     parser.add_argument("-m", "--message", default=None, help="Optional custom git commit message.")
     args = parser.parse_args()
@@ -432,11 +337,11 @@ def main() -> int:
     payload = build_payload()
     write_outputs(payload)
     print(
-        f"Generated dashboard data at {payload['synced_at']}: "
+        f"Generated lean academic data at {payload['synced_at']}: "
         f"{len(payload['agent_roles']['workflows'])} workflows, "
-        f"{payload['handoffs']['total_count']} handoffs, "
-        f"{payload['project_index']['total_count']} indexed records, "
-        f"{len(payload['protocol_docs'])} protocol docs."
+        f"{len(payload['shared_facts']['research_facts'])} research facts, "
+        f"{len(payload['shared_facts']['pending_wetlab'])} wetlab items, "
+        f"{len(payload['substantive_handoffs'])} substantive handoffs."
     )
 
     if args.push:

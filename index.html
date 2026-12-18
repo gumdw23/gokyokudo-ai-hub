@@ -1,91 +1,49 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gokyokudo Cross-AI Shared Context Hub</title>
-  <meta name="description" content="ChatGPT · Claude · Google Antigravity 교차 AI 정보 공유 및 유동적 역할 분담 대시보드" />
+  <title>교차 AI 역할 분담 및 공유 사실 기록부 — Gokyokudo Shared Context</title>
+  <meta name="description" content="ChatGPT · Claude · Google Antigravity 3대 AI 역할 분담 및 공유 연구 사실 기록부" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="site-header">
-      <div class="header-main">
-        <div class="brand-block">
-          <div class="eyebrow">GOKYOKUDO PROJECT VAULT · CROSS-AI HUB</div>
-          <h1>Gokyokudo Cross-AI Shared Context Hub</h1>
-          <p class="subtitle">ChatGPT · Claude · Google Antigravity(Gemini) 정보 공유, 유동적 역할 분담 및 인계 현황 대시보드</p>
+  <div class="paper">
+    <header class="masthead">
+      <div class="running-head">GOKYOKUDO SHARED CONTEXT · ACADEMIC SPECIFICATION</div>
+      <h1>교차 AI 역할 분담 및 공유 사실 기록부</h1>
+      <p class="abstract">
+        본 문서는 ChatGPT · Claude · Google Antigravity(Gemini) 3대 AI가 연구 드라이브와 프로젝트 볼트를 공유하며 협업할 때 적용하는
+        유동적 업무 분담 기준(<code>AGENT_ROLES.md</code>)과 상호 공유 중인 확정 사실·봉인·대기 항목(<code>SHARED_FACTS.md</code>)만을 수록한다.
+      </p>
+      <div class="meta-bar">
+        <div class="meta-left">
+          <span>역할 기준일: <strong id="meta-roles-date">-</strong></span>
+          <span class="sep">·</span>
+          <span>사실 기준일: <strong id="meta-facts-date">-</strong></span>
+          <span class="sep">·</span>
+          <span>동기화: <strong id="meta-synced-at">-</strong></span>
         </div>
-        <div class="header-actions">
-          <div class="meta-pills">
-            <span class="meta-pill">
-              <span class="pill-label">역할 기준일</span>
-              <strong id="meta-baseline-date">-</strong>
-            </span>
-            <span class="meta-pill">
-              <span class="pill-label">최근 동기화</span>
-              <strong id="meta-synced-at">-</strong>
-            </span>
-          </div>
-          <div class="action-buttons">
-            <button id="btn-refresh" class="btn btn-secondary" type="button" title="최신 JSON 데이터 다시 불러오기">
-              ↻ 실시간 데이터 새로고침
-            </button>
-            <button id="btn-theme" class="btn btn-secondary" type="button" title="다크/라이트 테마 전환">
-              ◐ 테마 전환
-            </button>
-            <a id="link-github-repo" class="btn btn-primary" href="https://github.com/gumdw23/gokyokudo-ai-hub" target="_blank" rel="noopener noreferrer">
-              GitHub 저장소 ↗
-            </a>
-          </div>
-        </div>
+        <nav class="meta-nav" aria-label="문서 목차 및 동작">
+          <a href="#sec-roles">§1. AI 역할 분담</a>
+          <a href="#sec-facts">§2. 공유 사실 기록부</a>
+          <button id="btn-refresh" class="text-action" type="button">[새로고침]</button>
+          <a id="link-github" href="https://github.com/gumdw23/gokyokudo-ai-hub" target="_blank" rel="noopener noreferrer">[GitHub]</a>
+        </nav>
       </div>
-      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+      <div id="status-line" class="status-line hidden" role="status" aria-live="polite"></div>
     </header>
 
-    <section class="kpi-grid" aria-label="핵심 현황 요약">
-      <article class="kpi-card">
-        <div class="kpi-label">연결된 AI 에이전트</div>
-        <div class="kpi-value" id="kpi-agents">3대 AI</div>
-        <div class="kpi-sub" id="kpi-agents-sub">ChatGPT · Claude · Antigravity</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-label">역할 라우팅 워크플로우</div>
-        <div class="kpi-value" id="kpi-workflows">-</div>
-        <div class="kpi-sub" id="kpi-workflows-sub">유동적 재조정 활성</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-label">공유 인계 큐 (HANDOFF_INBOX)</div>
-        <div class="kpi-value" id="kpi-handoffs">-</div>
-        <div class="kpi-sub" id="kpi-handoffs-sub">-</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-label">통합 프로젝트 색인 (PROJECT_INDEX)</div>
-        <div class="kpi-value" id="kpi-projects">-</div>
-        <div class="kpi-sub" id="kpi-projects-sub">-</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-label">ART 연구 아카이브</div>
-        <div class="kpi-value" id="kpi-art">-</div>
-        <div class="kpi-sub" id="kpi-art-sub">-</div>
-      </article>
-    </section>
-
-    <nav class="tab-bar" role="tablist" aria-label="대시보드 섹션">
-      <button class="tab-btn active" role="tab" data-tab="overview" aria-selected="true">개요 &amp; 3대 AI 역량</button>
-      <button class="tab-btn" role="tab" data-tab="roles" aria-selected="false">9대 업무 역할 분담표</button>
-      <button class="tab-btn" role="tab" data-tab="handoffs" aria-selected="false">공유 인계 로그</button>
-      <button class="tab-btn" role="tab" data-tab="projects" aria-selected="false">통합 프로젝트 색인</button>
-      <button class="tab-btn" role="tab" data-tab="protocols" aria-selected="false">공유 프로토콜 원문</button>
-    </nav>
-
-    <main id="tab-content" class="tab-content">
-      <div class="loading-box">대시보드 데이터를 불러오는 중입니다...</div>
+    <main id="doc-body">
+      <p class="loading-note">문서를 불러오는 중입니다.</p>
     </main>
 
-    <footer class="site-footer">
-      <span>Gokyokudo Shared Context v0.1 + Dynamic Role Routing · 로컬 PC 절대경로/계정명은 빌드 시 자동 비식별화됨</span>
-      <span id="footer-index-meta">-</span>
+    <footer class="doc-footer">
+      <span>Gokyokudo Shared Context · Achromatic Academic Record (로컬 PC 경로 및 계정명은 자동 비식별화됨)</span>
+      <span id="footer-sync-cmd">갱신: <code>sync_dashboard.py --push</code></span>
     </footer>
   </div>
 
